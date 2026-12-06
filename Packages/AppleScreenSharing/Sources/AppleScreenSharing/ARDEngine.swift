@@ -393,12 +393,11 @@ actor ARDEngine {
                 core.cursorUpdates.send(state)
             }
         case .keyboardSource(let source):
-            core.note("keyboard: \(source.inputSourceID)")
             let changed: Bool = core.shared.withLock { shared in
-                defer { shared.isSecureInputActive = source.isSecureInputActive }
-                shared.inputSource = source.inputSourceID.isEmpty ? nil : source.inputSourceID
+                let wasSecure = shared.keyboardSource?.isSecureInputActive ?? false
+                shared.keyboardSource = source
                 // Not secure is the normal state; only a change is worth a notice.
-                return (shared.isSecureInputActive ?? false) != source.isSecureInputActive
+                return wasSecure != source.isSecureInputActive
             }
             if changed { core.events.send(.notice(.remoteSecureInput(source.isSecureInputActive))) }
         case .mediaStream(let body):
