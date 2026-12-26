@@ -366,6 +366,20 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
             }
             return true
         }
+        // Provide the common Command-Space input-source shortcut on Option-Space as well. The
+        // Option key has already gone to the remote machine, so release it before sending the
+        // replacement chord.
+        if key.keyCode == .keyboardSpace,
+           key.modifierFlags.contains(.alternate),
+           !key.modifierFlags.contains(.command),
+           isDown {
+            session.keyUp(.leftOption, source: .hardware)
+            session.perform(Shortcut(
+                id: "input-source.option-space", title: "Input Source", category: .system,
+                modifiers: .leftCommand, key: .space
+            ))
+            return true
+        }
         // ⌃⌥⌘ with one of the app's letters is this app's menu command, not for the remote machine.
         if AppShortcut.isAppShortcut(key) {
             if isDown { AppShortcut.perform(key, in: session) }
