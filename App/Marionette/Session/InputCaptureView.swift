@@ -326,6 +326,12 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
 
     private func handle(_ press: UIPress, isDown: Bool) -> Bool {
         guard surface == .stage, let session, session.acceptsInput, let key = press.key else { return false }
+        // On iPadOS, Caps Lock on a hardware keyboard is the system input-source toggle when it
+        // reaches UIKit. Keep it local so Magic Keyboard users can switch Korean/English instead
+        // of sending a Caps Lock key to the remote Mac.
+        if key.keyCode == .keyboardCapsLock {
+            return false
+        }
         // ⌃⌥⌘ with one of the app's letters is this app's menu command, not for the remote machine.
         if AppShortcut.isAppShortcut(key) {
             if isDown { AppShortcut.perform(key, in: session) }

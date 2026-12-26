@@ -102,6 +102,11 @@ struct SessionTiming: Sendable {
     /// shape the move led to (see ``ARDSessionCore/schedulePointerNudge(_:)``); `nil` never nudges.
     /// Nudged this long after each move, a macOS 27.0.1 VM sent the right shape every time.
     var pointerNudgeDelay: Duration? = .milliseconds(150)
+    /// Compatibility setting used by existing tests and callers. The first delay is used.
+    var pointerNudgeDelays: [Duration] {
+        get { pointerNudgeDelay.map { [$0] } ?? [] }
+        set { pointerNudgeDelay = newValue.first }
+    }
     /// How long the Mac may take to name the folder under a dropped drag of files. It answers
     /// within a quarter of a second when it answers at all.
     var dropAnswerLimit: Duration = .seconds(3)
