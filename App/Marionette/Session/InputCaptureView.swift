@@ -313,7 +313,6 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
         scrollMomentumTask?.cancel()
         scrollMomentumTask = Task { @MainActor [weak self] in
             var velocity = initial
-            var point = location
             defer { self?.scrollMomentumTask = nil }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(16))
@@ -322,8 +321,7 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
                 velocity.x *= 0.90
                 velocity.y *= 0.90
                 if hypot(velocity.x, velocity.y) < 20 { return }
-                point = ViewPoint(x: point.x + velocity.x * dt, y: point.y + velocity.y * dt)
-                self.session?.pointerScrolled(by: ViewVector(dx: velocity.x * dt, dy: velocity.y * dt), at: point, phase: .none)
+                self.session?.pointerScrolled(by: ViewVector(dx: velocity.x * dt, dy: velocity.y * dt), at: location, phase: .none)
             }
         }
     }
