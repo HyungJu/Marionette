@@ -369,7 +369,7 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
         // Provide the common Command-Space input-source shortcut on Option-Space as well. The
         // Option key has already gone to the remote machine, so release it before sending the
         // replacement chord.
-        if key.keyCode == .keyboardSpace,
+        if key.keyCode == .keyboardSpacebar,
            key.modifierFlags.contains(.alternate),
            !key.modifierFlags.contains(.command),
            isDown {
