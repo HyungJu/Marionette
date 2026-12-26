@@ -4,6 +4,7 @@
 public import Foundation
 import RemoteDesktopCore
 import AppleScreenSharing
+import VNCBackend
 import RemoteDesktopSimulated
 import SwiftData
 
@@ -223,6 +224,7 @@ public final class AppEnvironment {
         var apple = AppleScreenSharingBackend()
         if printsTrace { apple.diagnostics = { print("marionette: " + $0) } }
         registry.register(apple)
+        registry.register(VNCBackend())
         return registry
     }
 
