@@ -497,7 +497,7 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
     var smartDashesType: UITextSmartDashesType = .no
     var smartInsertDeleteType: UITextSmartInsertDeleteType = .no
     var inlinePredictionType: UITextInlinePredictionType = .no
-    var keyboardType: UIKeyboardType = .asciiCapable
+    var keyboardType: UIKeyboardType = .default
     var returnKeyType: UIReturnKeyType = .default
 
     /// Whether the system's keyboard frame excludes the bar of Mac keys (iOS 27 floats the bar above
