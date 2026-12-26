@@ -17,7 +17,6 @@ let package = Package(
         .package(path: "../RemoteDesktopMedia"),
         .package(path: "../RemoteDesktopTransport"),
         .package(path: "../AppleScreenSharing"),
-        .package(path: "../SwiftVNCClient"),
         .package(path: "../SwiftSSH2"),
     ],
     targets: [
@@ -32,7 +31,6 @@ let package = Package(
                 .product(name: "AppleScreenSharing", package: "AppleScreenSharing"),
                 // GPL-3.0-or-later (it links LibVNCClient). MarionetteKit's own sources stay Apache-2.0, but
                 // anything that ships MarionetteKit with this back end is distributed under the GPL.
-                .product(name: "VNCBackend", package: "SwiftVNCClient"),
                 .product(name: "RemoteDesktopInteraction", package: "RemoteDesktopInteraction"),
                 .product(name: "RemoteDesktopRender", package: "RemoteDesktopMedia"),
             ],
