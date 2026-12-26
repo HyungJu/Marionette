@@ -67,6 +67,7 @@ struct InputCapture: UIViewRepresentable {
 }
 
 final class InputCaptureView: UIView, UIPointerInteractionDelegate {
+    private var scrollMomentumTask: Task<Void, Never>?
     weak var session: SessionModel? {
         didSet {
             guard session !== oldValue else { return }
@@ -290,11 +291,41 @@ final class InputCaptureView: UIView, UIPointerInteractionDelegate {
         }
         let translation = recognizer.translation(in: self)
         recognizer.setTranslation(.zero, in: self)
+        if phase == .began { scrollMomentumTask?.cancel() }
         session?.pointerScrolled(
             by: ViewVector(dx: translation.x, dy: translation.y),
             at: ViewPoint(recognizer.location(in: self)),
             phase: phase
         )
+        if phase == .ended {
+            let velocity = recognizer.velocity(in: self)
+            startScrollMomentum(velocity, at: ViewPoint(recognizer.location(in: self)))
+        } else if phase == .cancelled {
+            scrollMomentumTask?.cancel()
+        }
+    }
+
+    /// UIKit ends a trackpad pan when the fingers lift and does not continue emitting scroll
+    /// samples. Recreate the short inertial tail that iPadOS supplies for a Magic Trackpad.
+    private func startScrollMomentum(_ initial: CGPoint, at location: ViewPoint) {
+        let speed = hypot(initial.x, initial.y)
+        guard speed > 80 else { return }
+        scrollMomentumTask?.cancel()
+        scrollMomentumTask = Task { @MainActor [weak self] in
+            var velocity = initial
+            var point = location
+            defer { self?.scrollMomentumTask = nil }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(16))
+                guard let self, !Task.isCancelled else { return }
+                let dt = 0.016
+                velocity.x *= 0.90
+                velocity.y *= 0.90
+                if hypot(velocity.x, velocity.y) < 20 { return }
+                point = ViewPoint(x: point.x + velocity.x * dt, y: point.y + velocity.y * dt)
+                self.session?.pointerScrolled(by: ViewVector(dx: velocity.x * dt, dy: velocity.y * dt), at: point, phase: .none)
+            }
+        }
     }
 
     @objc private func pinched(_ recognizer: UIPinchGestureRecognizer) {
